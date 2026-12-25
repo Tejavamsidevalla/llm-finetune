@@ -1,0 +1,5 @@
+mlx==0.33.0
+mlx-lm[train]==0.32.2
+transformers==5.27.1
+datasets==5.2.0
+scikit-learn==1.10.0

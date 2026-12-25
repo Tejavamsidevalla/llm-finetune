@@ -1,0 +1,75 @@
+{
+ "valid": {
+  "original prompt": {
+   "accuracy": 0.5,
+   "macro_f1": 0.359,
+   "caught": {
+    "bearish": "0/64",
+    "bullish": "78/88",
+    "neutral": "122/248"
+   },
+   "invalid": 1
+  },
+  "rules": {
+   "accuracy": 0.618,
+   "macro_f1": 0.403,
+   "caught": {
+    "bearish": "0/64",
+    "bullish": "48/88",
+    "neutral": "199/248"
+   },
+   "invalid": 0
+  },
+  "6 examples": {
+   "accuracy": 0.66,
+   "macro_f1": 0.483,
+   "caught": {
+    "bearish": "7/64",
+    "bullish": "38/88",
+    "neutral": "219/248"
+   },
+   "invalid": 0
+  },
+  "12 examples (set A)": {
+   "accuracy": 0.647,
+   "macro_f1": 0.375,
+   "caught": {
+    "bearish": "6/64",
+    "bullish": "9/88",
+    "neutral": "244/248"
+   },
+   "invalid": 0
+  },
+  "12 examples (set B)": {
+   "accuracy": 0.657,
+   "macro_f1": 0.38,
+   "caught": {
+    "bearish": "4/64",
+    "bullish": "12/88",
+    "neutral": "247/248"
+   },
+   "invalid": 0
+  },
+  "rules + 12 examples": {
+   "accuracy": 0.688,
+   "macro_f1": 0.524,
+   "caught": {
+    "bearish": "16/64",
+    "bullish": "25/88",
+    "neutral": "234/248"
+   },
+   "invalid": 0
+  }
+ },
+ "best": "rules + 12 examples",
+ "test": {
+  "accuracy": 0.748,
+  "macro_f1": 0.569,
+  "caught": {
+   "bearish": "56/175",
+   "bullish": "61/221",
+   "neutral": "780/804"
+  },
+  "invalid": 0
+ }
+}

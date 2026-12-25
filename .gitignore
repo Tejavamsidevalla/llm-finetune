@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.DS_Store
+*.log
+# Tweets are other people's posts: prepare_data.py downloads them again.
+data/
+results/before.json
+results/after.json
+# Intermediate checkpoints. The final adapter is adapters/adapters.safetensors.
+adapters/0*_adapters.safetensors
