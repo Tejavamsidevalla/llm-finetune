@@ -1,0 +1,39 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "settings": {
+  "data": "data",
+  "out": "/gcs/BUCKET/llm-finetune/vertex_run1",
+  "steps": 600,
+  "batch_size": 8,
+  "lr": 0.0001,
+  "rank": 8,
+  "limit": 1200,
+  "seed": 0,
+  "bf16": true
+ },
+ "device": "cpu",
+ "test_tweets": 1200,
+ "train_seconds": 1949.7,
+ "before": {
+  "accuracy": 0.4833,
+  "macro_f1": 0.3398,
+  "caught": {
+   "bearish": "0/175",
+   "bullish": "198/221",
+   "neutral": "382/804"
+  },
+  "invalid": 4,
+  "seconds": 127.4
+ },
+ "after": {
+  "accuracy": 0.87,
+  "macro_f1": 0.8188,
+  "caught": {
+   "bearish": "108/175",
+   "bullish": "186/221",
+   "neutral": "750/804"
+  },
+  "invalid": 0,
+  "seconds": 199.7
+ }
+}

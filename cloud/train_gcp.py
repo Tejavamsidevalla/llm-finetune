@@ -1,7 +1,7 @@
 """Cloud version of the experiment, using PyTorch and PEFT instead of MLX.
 
 Scores the original model, fine-tunes it with LoRA, scores it again, then saves the adapter
-and metrics. Settings match train.sh, so the results can be compared with the Mac run.
+and metrics. Settings match train.sh, so the results can be compared with the first run.
 """
 import argparse, json, random, re, time
 from pathlib import Path
@@ -23,12 +23,14 @@ p.add_argument("--lr", type=float, default=1e-4)
 p.add_argument("--rank", type=int, default=8)
 p.add_argument("--limit", type=int, default=1200, help="test tweets to score")
 p.add_argument("--seed", type=int, default=0)
+p.add_argument("--bf16", action="store_true", help="faster on CPUs with AMX, such as Google Cloud C3")
 a = p.parse_args()
 
 random.seed(a.seed)
 torch.manual_seed(a.seed)
-device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+device = "cuda" if torch.cuda.is_available() else "cpu"
 gpu = device == "cuda"
+dtype = torch.float16 if gpu else torch.bfloat16 if a.bf16 else torch.float32
 print("device:", torch.cuda.get_device_name() if gpu else device, flush=True)
 
 read = lambda name: [json.loads(l)["messages"] for l in open(Path(a.data) / f"{name}.jsonl")]
@@ -36,7 +38,7 @@ train, test = read("train"), read("test")[: a.limit]  # test.jsonl is already sh
 
 tok = AutoTokenizer.from_pretrained(MODEL, padding_side="left")
 # T4 GPUs have no bfloat16, so the frozen weights are float16 and the adapter stays float32.
-model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float16 if gpu else torch.float32).to(device)
+model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=dtype).to(device)
 
 
 def prompt_text(m):
@@ -99,7 +101,7 @@ for step in range(1, a.steps + 1):
     if len(order) < a.batch_size:
         order = random.sample(range(len(train)), len(train))
     batch = collate([train[order.pop()] for _ in range(a.batch_size)])
-    with torch.autocast("cuda", dtype=torch.float16, enabled=gpu):
+    with torch.autocast(device, dtype=dtype, enabled=dtype != torch.float32):
         loss = model(**batch).loss
     scaler.scale(loss).backward()
     scaler.step(optimizer)

@@ -1,21 +1,26 @@
-# Vertex AI training job. The machine is deleted when the job ends.
-# Not run yet: it needs a Vertex AI quota of 4 Spot CPUs and 1 Spot T4 GPU.
-# Replace BUCKET and RUN, then: gcloud ai custom-jobs create --region=REGION --display-name=llm-finetune --config=job.yaml
+# Vertex AI training job on a CPU machine. The machine is deleted when the job ends.
+# Upload common.py, prepare_data.py and train_gcp.py to gs://BUCKET/llm-finetune/code/, replace BUCKET and RUN, then:
+# gcloud ai custom-jobs create --region=us-central1 --display-name=llm-finetune --config=job.yaml
 workerPoolSpecs:
   - replicaCount: 1
     machineSpec:
-      machineType: n1-standard-4
-      acceleratorType: NVIDIA_TESLA_T4
-      acceleratorCount: 1
+      machineType: c3-standard-4
+    diskSpec:
+      bootDiskType: pd-ssd
+      bootDiskSizeGb: 100
     containerSpec:
-      imageUri: pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+      imageUri: python:3.12-slim
       command: ["bash", "-c"]
       args:
         - >-
-          pip install -q transformers==5.27.1 peft==0.22.0 scikit-learn &&
-          python /gcs/BUCKET/llm-finetune/train_gcp.py
-          --data /gcs/BUCKET/llm-finetune/data --out /gcs/BUCKET/llm-finetune/RUN
+          set -e;
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu;
+          pip install -q transformers==5.27.1 peft==0.22.0 scikit-learn datasets;
+          mkdir /work; cd /work; cp /gcs/BUCKET/llm-finetune/code/*.py .;
+          python -u prepare_data.py;
+          python -u train_gcp.py --bf16 --data data --out /tmp/check --steps 2 --limit 64;
+          python -u train_gcp.py --bf16 --data data --out /gcs/BUCKET/llm-finetune/RUN;
+          sha256sum data/*.jsonl
 scheduling:
-  strategy: SPOT # cheaper, but Google can stop it
-  timeout: 3600s # hard limit, so a stuck job cannot keep billing
+  timeout: 4500s # hard limit, so a stuck job cannot keep billing
   restartJobOnWorkerRestart: false
