@@ -1,0 +1,24 @@
+{
+ "settings": {
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "steps": 600,
+  "batch_size": 8,
+  "learning_rate": 0.0001,
+  "rank": 8,
+  "seed": 0
+ },
+ "before": {
+  "accuracy": 0.487,
+  "macro_f1": 0.342,
+  "bearish caught": "0 of 175",
+  "bullish caught": "197 of 221",
+  "neutral caught": "388 of 804"
+ },
+ "after": {
+  "accuracy": 0.873,
+  "macro_f1": 0.83,
+  "bearish caught": "131 of 175",
+  "bullish caught": "175 of 221",
+  "neutral caught": "742 of 804"
+ }
+}
